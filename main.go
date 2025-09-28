@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"net/http"
 	"os"
 	"strconv"
@@ -25,7 +24,7 @@ var (
 	apiToken    string
 	IssueCount  int
 	NAME        string
-	EMAIl       string
+	Email       string
 	CRON_TIME   int
 	repoDetails = RepoDetails{}
 )
@@ -123,7 +122,7 @@ func getRepositoriesWithGoodFirstIssues(page int) ([]Repository, error) {
 
 	err = json.Unmarshal(dataBytes, &response)
 	if err != nil {
-		body, _ := ioutil.ReadAll(res.Body)
+		body, _ := io.ReadAll(res.Body)
 		fmt.Println(response)
 		fmt.Printf("failed to unmarshal json: %s\n", err)
 		fmt.Printf("response body: %s\n", body)
@@ -144,7 +143,7 @@ func getIssuesWithGoodFirstLabel(repoName string) ([]GoodIssue, error) {
 
 	query := issueReq.URL.Query()
 	query.Add("state", "open")
-	query.Add("state", "open")
+	// query.Add("state", "open")
 	query.Add("labels", "good first issue")
 	query.Add("sort", "updated")
 	issueReq.URL.RawQuery = query.Encode()
@@ -237,7 +236,7 @@ func pushMarkdownToRepo(markdown string) error {
 		"content": encodedMarkdown,
 		"committer": map[string]interface{}{
 			"name":  NAME,
-			"email": EMAIl,
+			"email": Email,
 		},
 		"sha": sha,
 	})
@@ -260,7 +259,7 @@ func main() {
 	godotenv.Load(".env")
 	apiToken = os.Getenv("API_TOKEN")
 	IssueCount, _ = strconv.Atoi(os.Getenv("ISSUE_COUNT"))
-	EMAIl = os.Getenv("EMAIL")
+	Email = os.Getenv("EMAIL")
 	NAME = os.Getenv("NAME")
 	getGoodFirstIssue()
 }
