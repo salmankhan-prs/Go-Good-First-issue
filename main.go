@@ -65,15 +65,21 @@ var issueCount = 0
 func getGoodFirstIssue() {
 	fmt.Println("STARTED .....")
 	var goodFirstIssueArray []GoodFirstIssue
-	var page = 1
+	page := 1
 
-	for issueCount <= IssueCount {
+	for {
+		if IssueCount > 0 && issueCount >= IssueCount {
+			break
+		}
 		repos, err := getRepositoriesWithGoodFirstIssues(page)
-		page++
 		if err != nil {
 			fmt.Println(err)
 			return
 		}
+		if len(repos) == 0 {
+			break
+		}
+		page++
 		for _, repo := range repos {
 			issues, err := getIssuesWithGoodFirstLabel(repo.FullName)
 			if err != nil {
@@ -143,7 +149,6 @@ func getIssuesWithGoodFirstLabel(repoName string) ([]GoodIssue, error) {
 	}
 
 	query := issueReq.URL.Query()
-	query.Add("state", "open")
 	query.Add("state", "open")
 	query.Add("labels", "good first issue")
 	query.Add("sort", "updated")
@@ -217,8 +222,7 @@ func pushMarkdownToRepo(markdown string) error {
 	repoReq, err := http.NewRequest("GET", readmeFileURL, nil)
 
 	if err != nil {
-		fmt.Errorf("pushMarkdownToRepo  %w", err)
-		return err
+		return fmt.Errorf("pushMarkdownToRepo: %w", err)
 	}
 	repoReq.Header.Set("Authorization", "Bearer "+apiToken)
 
